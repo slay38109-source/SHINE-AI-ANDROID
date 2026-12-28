@@ -1,52 +1,68 @@
-import tkinter as tk
+from kivy.app import App
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.label import Label
+from kivy.uix.textinput import TextInput
+from kivy.uix.button import Button
+from kivy.uix.scrollview import ScrollView
 
-root = tk.Tk()
-root.title("SHINE AI 7.0")
-root.geometry("360x650")
-root.configure(bg="#101020")
+class ShineAI(App):
+    def build(self):
+        root = BoxLayout(
+            orientation="vertical",
+            padding=10,
+            spacing=10
+        )
 
-title = tk.Label(
-    root,
-    text="SHINE AI 7.0",
-    font=("Arial", 22, "bold"),
-    fg="#bb88ff",
-    bg="#101020"
-)
-title.pack(pady=15)
+        root.add_widget(Label(
+            text="SHINE AI 7.0",
+            font_size=26,
+            color=(0.7, 0.5, 1, 1),
+            size_hint_y=None,
+            height=60
+        ))
 
-chat = tk.Text(
-    root,
-    bg="#19192c",
-    fg="white",
-    font=("Arial", 12),
-    wrap="word"
-)
-chat.pack(fill="both", expand=True, padx=10)
+        self.chat = Label(
+            text="မင်္ဂလာပါ။ SHINE AI ပါ။",
+            color=(1, 1, 1, 1),
+            size_hint_y=None,
+            halign="left",
+            valign="top"
+        )
 
-entry = tk.Entry(
-    root,
-    font=("Arial", 14),
-    bg="#25253a",
-    fg="white"
-)
-entry.pack(fill="x", padx=10, pady=10)
+        self.chat.bind(
+            texture_size=lambda obj, size:
+            setattr(obj, "height", size[1])
+        )
 
-def send():
-    message = entry.get().strip()
-    if not message:
-        return
+        scroll = ScrollView()
+        scroll.add_widget(self.chat)
+        root.add_widget(scroll)
 
-    chat.insert("end", "You: " + message + "\n")
-    chat.insert("end", "SHINE AI: မင်္ဂလာပါ။ SHINE AI ပါ။\n\n")
-    entry.delete(0, "end")
+        self.entry = TextInput(
+            hint_text="စာရိုက်ပါ...",
+            multiline=False,
+            size_hint_y=None,
+            height=50
+        )
+        root.add_widget(self.entry)
 
-button = tk.Button(
-    root,
-    text="SEND",
-    command=send,
-    bg="#7744cc",
-    fg="white"
-)
-button.pack(pady=10)
+        btn = Button(
+            text="SEND",
+            size_hint_y=None,
+            height=50
+        )
+        btn.bind(on_press=self.send)
+        root.add_widget(btn)
 
-root.mainloop()
+        return root
+
+    def send(self, instance):
+        msg = self.entry.text.strip()
+        if msg:
+            self.chat.text += (
+                "\n\nYou: " + msg +
+                "\nSHINE AI: မင်္ဂလာပါ။"
+            )
+            self.entry.text = ""
+
+ShineAI().run()
